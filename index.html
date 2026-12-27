@@ -132,6 +132,28 @@ window.bayDisplay = (() => {
     const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches ||
         matchMedia('(display-mode: fullscreen)').matches;
 
+    function showInstallHint() {
+        if (standalone || !/\biPhone\b/i.test(navigator.userAgent)) return;
+        const key = 'noisy-bay.iphone-install-hint';
+        const storage = ['localStorage', 'sessionStorage'];
+        for (const name of storage) {
+            try {
+                if (window[name].getItem(key)) return;
+            } catch { /* Storage may be disabled in this browser. */ }
+        }
+
+        const hint = document.getElementById('iphone-hint-template').content.querySelector('dialog');
+        if (!hint?.showModal) return;
+        document.body.append(hint);
+        hint.showModal();
+        for (const name of storage) {
+            try {
+                window[name].setItem(key, '1');
+                break;
+            } catch { /* Fall back to the current tab if possible. */ }
+        }
+    }
+
     function measure() {
         const safe = getComputedStyle(document.getElementById('safe-area'));
         return {
@@ -177,9 +199,107 @@ window.bayDisplay = (() => {
         document.addEventListener('touchend', enter, {passive: true});
         document.addEventListener('click', enter);
     }
-    return {measure};
+    return {measure, showInstallHint};
 })();
 </script>
+<style>
+#iphone-hint {
+    --sides: calc(env(safe-area-inset-left) + env(safe-area-inset-right));
+    --ends: calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    position: fixed;
+    inset: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box;
+    margin: auto;
+    width: min(390px, 100vw - var(--sides) - 28px);
+    max-height: calc(100vh - var(--ends) - 28px);
+    max-height: calc(100dvh - var(--ends) - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 18px 20px 22px;
+    border: 3px solid #173951;
+    border-radius: 26px;
+    background: #fff5d9;
+    color: #25405a;
+    box-shadow: inset 0 0 0 4px #fffcf0, 0 4px #dfa952, 0 7px #173951, 0 16px 40px #10395760;
+    font: 500 16px/1.35 -apple-system, system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+}
+#iphone-hint::backdrop { background: #0e314fb3; }
+#iphone-hint header, #iphone-hint li { display: flex; align-items: center; gap: 12px; }
+#iphone-hint h2 { font-size: 22px; font-weight: 850; line-height: 1.1; margin: 0; }
+#iphone-hint img { width: 52px; height: 52px; }
+#iphone-hint ol { list-style: none; margin: 10px 0; padding: 0; }
+#iphone-hint li { padding: 10px 0; }
+#iphone-hint li + li { border-top: 1px solid #e6d6ad; }
+#iphone-hint svg { flex: none; width: 30px; height: 30px; color: #167b92; }
+#iphone-hint b { font-weight: 750; }
+#iphone-hint p { margin: 0 0 16px; font-size: 14px; color: #1b6378; text-wrap: pretty; }
+#iphone-hint button {
+    width: 100%; min-height: 46px; padding: 8px; border: 2px solid #173951;
+    border-radius: 15px; color: #173951; background: #ffd361;
+    box-shadow: inset 0 0 0 3px #ffe796, 0 3px #df8b30, 0 5px #173951;
+    font: inherit; font-weight: 800; touch-action: manipulation;
+}
+#iphone-hint button:active { transform: translateY(2px); }
+@media (max-width: 360px), (max-height: 520px) {
+    #iphone-hint { padding: 14px 16px 18px; font-size: 15px; line-height: 1.28; }
+    #iphone-hint img { width: 40px; height: 40px; }
+    #iphone-hint h2 { font-size: 19px; }
+    #iphone-hint ol { margin: 6px 0; }
+    #iphone-hint li { padding: 7px 0; gap: 9px; }
+    #iphone-hint svg { width: 24px; height: 24px; }
+    #iphone-hint p { margin-bottom: 10px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    #iphone-hint[open] {
+        display: grid; width: min(680px, 100vw - var(--sides) - 28px);
+        grid-template-columns: 35% 1fr; align-items: center; column-gap: 18px;
+    }
+    #iphone-hint header { flex-direction: column; gap: 6px; text-align: center; }
+    #iphone-hint ol { grid-area: 1 / 2 / 4 / 3; margin: 0; }
+    #iphone-hint p { text-align: center; margin: 8px 0 12px; }
+}
+@media (orientation: landscape) and (max-height: 280px) {
+    #iphone-hint[open] { font-size: 14px; padding: 9px 12px 14px; column-gap: 12px; }
+    #iphone-hint header { flex-direction: row; }
+    #iphone-hint h2 { font-size: 17px; }
+    #iphone-hint li { padding: 5px 0; }
+    #iphone-hint p { margin: 4px 0 8px; font-size: 13px; }
+    #iphone-hint button { padding: 3px; }
+}
+</style>
+<template id="iphone-hint-template">
+    <dialog id="iphone-hint" aria-labelledby="iphone-title">
+        <header>
+            <img src="index.icon.png" alt="">
+            <h2 id="iphone-title">Игра на весь экран</h2>
+        </header>
+        <ol role="list">
+            <li>
+                <svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 10H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-3M14 17V2m-5 5 5-5 5 5"/>
+                </svg>
+                <span>В Safari нажмите <b>«Поделиться»</b> на панели или в меню&nbsp;<b>•••</b></span>
+            </li>
+            <li>
+                <svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <rect x="3" y="3" width="22" height="22" rx="5"/><path d="M14 8v12M8 14h12"/>
+                </svg>
+                <span>Выберите пункт <b>На экран «Домой»</b>.</span>
+            </li>
+            <li>
+                <svg aria-hidden="true" viewBox="0 0 28 28">
+                    <rect x="1" y="6" width="26" height="16" rx="8" fill="#238568"/><circle cx="19" cy="14" r="6" fill="#fffcf0"/>
+                </svg>
+                <span>Включите <b>«Открыть как веб‑приложение»</b> (если есть) и нажмите <b>«Добавить»</b>.</span>
+            </li>
+        </ol>
+        <p>Запускайте игру с иконки маяка, чтобы скрыть панели Safari.</p>
+        <form method="dialog"><button type="submit">Играть в браузере</button></form>
+    </dialog>
+</template>
 </head>
 	<body>
 		<div id="safe-area"></div><canvas id="canvas">
@@ -298,6 +418,7 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			window.bayDisplay.showInstallHint();
 		}, displayFailureNotice);
 	}
 }());
