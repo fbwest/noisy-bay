@@ -1,6 +1,6 @@
 // Each release installs as a unit. Retain the previous game while its tabs are open.
 const prefix = 'noisy-bay:' + self.registration.scope + ':';
-const version = prefix + 'b198d0362dd9460851d0';
+const version = prefix + 'f95fc5e4bde21dd622c4';
 const files = ["index.144x144.png", "index.180x180.png", "index.192x192.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.html", "index.icon.png", "index.js", "index.manifest.json", "index.pck", "index.wasm", "licenses.txt"];
 const base = new URL(self.registration.scope);
 const paths = new Set(files.map(file => new URL(file, base).href));
