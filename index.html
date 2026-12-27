@@ -318,8 +318,104 @@ window.bayDisplay = (() => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":28721288,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":28724344,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
+// The game stays playable offline, including when a check or an install fails.
+(() => {
+    const script = GODOT_CONFIG.serviceWorker;
+    GODOT_CONFIG.serviceWorker = '';
+    let sw;
+    try { sw = navigator.serviceWorker; } catch { return; }
+    if (!sw || !script) return;
+    const release = '80245e8fd0c56d0c5775';
+    const reloadKey = 'noisy-bay.reloading';
+    let interacted = false;
+    let checking = false;
+    let offered = '';
+    let reloading = false;
+    for (const type of ['pointerdown', 'touchstart', 'keydown']) {
+        window.addEventListener(type, () => { interacted = true; }, {once: true, capture: true, passive: true});
+    }
+
+    function showUpdate(next) {
+        if (next === release || offered === next || reloading || document.hidden) return;
+        offered = next;
+        // A new controller also appears on first install. Reload only for a
+        // different release and never interrupt a gesture or a game in progress.
+        if (!interacted) {
+            try {
+                if (sessionStorage.getItem(reloadKey) !== next) {
+                    sessionStorage.setItem(reloadKey, next);
+                    reloading = true;
+                    location.reload();
+                    return;
+                }
+            } catch { /* Without storage prefer the button to a reload loop. */ }
+        }
+        if (document.getElementById('bay-update')) return;
+        const notice = document.createElement('aside');
+        notice.id = 'bay-update';
+        notice.setAttribute('role', 'status');
+        notice.style.cssText = `
+            position:fixed; z-index:10; top:max(8px,env(safe-area-inset-top)); left:50%;
+            transform:translateX(-50%); display:flex; align-items:center; gap:8px;
+            box-sizing:border-box; width:max-content; max-width:96vw; padding:6px 10px;
+            border:2px solid #173951; border-radius:16px; background:#fff5d9;
+            color:#173951; font:700 14px system-ui; box-shadow:0 3px #173951;`;
+        notice.textContent = 'Новая версия готова';
+        for (const [label, action] of [['Обновить', () => location.reload()], ['Позже', () => notice.remove()]]) {
+            const button = document.createElement('button');
+            button.textContent = label;
+            button.style.cssText = 'min-height:44px;padding:0 10px;border:0;border-radius:10px;color:inherit;font:inherit;touch-action:manipulation';
+            button.style.background = label === 'Обновить' ? '#ffd361' : 'transparent';
+            button.onclick = action;
+            notice.append(button);
+        }
+        document.body.append(notice);
+    }
+
+    function askVersion() {
+        sw.controller?.postMessage('bay:version');
+    }
+    sw.addEventListener('message', event => {
+        if (event.source !== sw.controller || event.data?.type !== 'bay:version') return;
+        const next = event.data.release;
+        if (next === release) {
+            try { sessionStorage.removeItem(reloadKey); } catch { /* Storage is optional. */ }
+        } else {
+            showUpdate(next);
+        }
+    });
+    sw.addEventListener('controllerchange', askVersion);
+
+    async function check() {
+        if (checking || document.hidden) return;
+        checking = true;
+        try {
+            // Also covers a worker activated while iOS had suspended this page.
+            askVersion();
+            const reg = await sw.getRegistration('./');
+            if (!reg || reg.scope !== new URL('./', location.href).href ||
+                    (reg.updateViaCache && reg.updateViaCache !== 'none')) {
+                await sw.register(script, {updateViaCache: 'none'});
+            } else if (!reg.installing) {
+                await reg.update();
+            }
+        } catch { /* A fresh connection or the next launch will retry. */ }
+        finally { checking = false; }
+    }
+
+    // Let Godot fetch the big files first for a brand new installation.
+    if (sw.controller) check();
+    window.addEventListener('bay:started', () => {
+        if (!sw.controller) check();
+        window.addEventListener('pageshow', check);
+        window.addEventListener('online', check);
+        document.addEventListener('visibilitychange', check);
+        setInterval(check, 5 * 60 * 1000);
+    }, {once: true});
+})();
+
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
@@ -418,6 +514,7 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			window.dispatchEvent(new Event('bay:started'));
 			window.bayDisplay.showInstallHint();
 		}, displayFailureNotice);
 	}
