@@ -23,12 +23,12 @@
       "type": "image/png"
     }
   ],
-  "name": "Шумная бухта",
+  "name": "Игра приливов",
   "orientation": "landscape",
   "start_url": "./",
   "id": "./",
   "scope": "./",
-  "short_name": "Шумная бухта",
+  "short_name": "Игра приливов",
   "lang": "ru",
   "theme_color": "#183d59"
 }

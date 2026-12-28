@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
-		<title>Шумная бухта</title>
+		<title>Игра приливов</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -106,7 +106,7 @@ body {
 #status a { position: absolute; bottom: 3vh; color: #d3eced; font: 13px system-ui; }
 </style><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Шумная бухта">
+<meta name="apple-mobile-web-app-title" content="Игра приливов">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 html, body { overscroll-behavior: none; background: #183d59; }
@@ -312,13 +312,13 @@ window.bayDisplay = (() => {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.icon.png" alt="">
-			<strong>Шумная бухта</strong><a href="licenses.txt" target="_blank" rel="noopener">Лицензии</a><progress id="status-progress" aria-label="Загрузка игры"></progress>
+			<strong>Игра приливов</strong><a href="licenses.txt" target="_blank" rel="noopener">Лицензии</a><progress id="status-progress" aria-label="Загрузка игры"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30511936,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37078504,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // The game stays playable offline, including when a check or an install fails.
 (() => {
@@ -327,7 +327,7 @@ const GODOT_THREADS_ENABLED = false;
     let sw;
     try { sw = navigator.serviceWorker; } catch { return; }
     if (!sw || !script) return;
-    const release = '972a4188d21bb850213a';
+    const release = '51030c685820ab8d6225';
     const reloadKey = 'noisy-bay.reloading';
     let interacted = false;
     let checking = false;
