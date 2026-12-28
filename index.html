@@ -199,7 +199,40 @@ window.bayDisplay = (() => {
         document.addEventListener('touchend', enter, {passive: true});
         document.addEventListener('click', enter);
     }
-    return {measure, showInstallHint};
+    // Keep the seat secret per tab, even when two friends share a browser.
+    function roomTicket(value) {
+        const key = 'noisy-bay.room';
+        try {
+            if (value === undefined) return sessionStorage.getItem(key) || '';
+            if (value) sessionStorage.setItem(key, value);
+            else sessionStorage.removeItem(key);
+        } catch { return ''; }
+    }
+
+    let copyStatus = '';
+    async function copyRoom(code) {
+        copyStatus = '';
+        const invite = new URL(location.pathname, location.origin);
+        invite.hash = 'room=' + code;
+        try {
+            await navigator.clipboard.writeText(invite.href);
+            copyStatus = 'Ссылка скопирована';
+        } catch {
+            copyStatus = 'Можно отправить друзьям код комнаты';
+            const dialog = document.createElement('dialog');
+            dialog.style.cssText = 'background:#fff3d3;color:#183d59;border:3px solid #183d59;border-radius:20px;padding:24px;font:700 18px system-ui';
+            dialog.innerHTML = '<label>Скопируйте приглашение<br><input readonly style="font:inherit;width:min(70vw,510px);margin:16px 0;padding:8px"></label><form method="dialog"><button style="font:inherit;padding:8px 24px;border-radius:12px;background:#ffcc5e">Готово</button></form>';
+            const field = dialog.querySelector('input');
+            field.value = invite.href;
+            field.addEventListener('click', () => field.select());
+            dialog.addEventListener('close', () => dialog.remove(), {once: true});
+            document.body.append(dialog);
+            dialog.showModal();
+            field.select();
+        }
+    }
+
+    return {measure, showInstallHint, roomTicket, copyRoom, copyStatus: () => copyStatus};
 })();
 </script>
 <style>
@@ -318,7 +351,7 @@ window.bayDisplay = (() => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37099692,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37120208,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // Only mobile Godot instances start the recorder. No network or player data.
 window.bayDiagnostics = (() => {
@@ -359,7 +392,7 @@ window.bayDiagnostics = (() => {
 
     function sample(phase, round, level, fps, median, p95, peak, nodes, resources, calls, video, action) {
         record({phase, round, level, fps, median, p95, peak, nodes, resources, calls, video, action,
-            width: canvas.width, height: canvas.height, release: 'd200cbaec5f8a455e4e7'});
+            width: canvas.width, height: canvas.height, release: '1425f5cc6e080c410924'});
     }
 
     function report() {
@@ -376,7 +409,7 @@ window.bayDiagnostics = (() => {
     let sw;
     try { sw = navigator.serviceWorker; } catch { return; }
     if (!sw || !script) return;
-    const release = 'd200cbaec5f8a455e4e7';
+    const release = '1425f5cc6e080c410924';
     const reloadKey = 'noisy-bay.reloading';
     let interacted = false;
     let checking = false;
