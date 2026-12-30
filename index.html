@@ -351,7 +351,7 @@ window.bayDisplay = (() => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":40546100,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":41169168,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // Only mobile Godot instances start the recorder. No network or player data.
 window.bayDiagnostics = (() => {
@@ -392,7 +392,7 @@ window.bayDiagnostics = (() => {
 
     function sample(phase, round, level, fps, median, p95, peak, nodes, resources, calls, video, action) {
         record({phase, round, level, fps, median, p95, peak, nodes, resources, calls, video, action,
-            width: canvas.width, height: canvas.height, release: '0dde195670f9881bf9da'});
+            width: canvas.width, height: canvas.height, release: '48e68fd689ae2e9a6954'});
     }
 
     function report() {
@@ -409,7 +409,7 @@ window.bayDiagnostics = (() => {
     let sw;
     try { sw = navigator.serviceWorker; } catch { return; }
     if (!sw || !script) return;
-    const release = '0dde195670f9881bf9da';
+    const release = '48e68fd689ae2e9a6954';
     const reloadKey = 'noisy-bay.reloading';
     let interacted = false;
     let checking = false;
